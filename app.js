@@ -81,13 +81,13 @@ let newuser = new userschema({
 server.post('/hostel-registration',async (req,res)=>{
     let hash = bcrypt.hashSync(req.body.hostelpassword,6)
 
-   let currhostel = await hostelSchema.findOne({
-        hostel_name: req.body.hostelname,
-        hostel_email : req.body.hostelemail,
-        hostel_password : hash
-    })
+  let newhostel = new Hostel({
+    hostel_name: req.body.hostelname,
+    hostel_email: req.body.hostelemail,
+    hostel_password: hash
+});
 
-    await Hostel.save();
+await newhostel.save();
 
     res.send('Congratulations! You are Registered!!! ') 
 })

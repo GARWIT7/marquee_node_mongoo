@@ -5,7 +5,6 @@ const jwt = require('jsonwebtoken')
 const cookieparser = require('cookie-parser')
 const mongoose = require('mongoose')
 const userschema = require('./models/usersSchema.js')
-
 const hostelSchema = require('./models/hostelSchema.js')
 
 // all file reads 
@@ -82,13 +81,13 @@ let newuser = new userschema({
 server.post('/hostel-registration',async (req,res)=>{
     let hash = bcrypt.hashSync(req.body.hostelpassword,6)
 
-    let newhostel = new hostelSchema({
+   let currhostel = await hostelSchema.findOne({
         hostel_name: req.body.hostelname,
         hostel_email : req.body.hostelemail,
         hostel_password : hash
     })
 
-    await newhostel.save();
+    await Hostel.save();
 
     res.send('Congratulations! You are Registered!!! ') 
 })

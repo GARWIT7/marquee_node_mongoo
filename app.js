@@ -1,14 +1,14 @@
 const express = require('express')
-const fs = require('fs')
+// const fs = require('fs')
 const bcrypt = require('bcrypt')
 const jwt = require('jsonwebtoken')
 const cookieparser = require('cookie-parser')
 const mongoose = require('mongoose')
 const userschema = require('./models/usersSchema.js')
-const hostelSchema = require('./models/hostelSchema.js')
+const Hostel = require('./models/hostelSchema.js');
 
 // all file reads 
-const users = fs.readFileSync('database/users.json','utf-8')
+// const users = fs.readFileSync('database/users.json','utf-8')
 
 // all predefines 
 const chabi = "thisismychabi"
@@ -110,7 +110,9 @@ server.post('/common-login',async (req,res)=>{
             res.send('no hostels found !!')
         }
     }else{
-        let curruser= JSON.parse(users).find(usr => usr.user_email == req.body.loginemail)
+       let curruser = await userschema.findOne({
+    user_email: req.body.loginemail
+});
         if(curruser != undefined){
             let compare = bcrypt.compareSync(req.body.loginpassword, curruser.user_password)
             if(compare == true){

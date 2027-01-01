@@ -3,9 +3,13 @@ const fs = require('fs')
 const bcrypt = require('bcrypt')
 const jwt = require('jsonwebtoken')
 const cookieparser = require('cookie-parser')
+const mongoose = require('mongoose')
+const userschema = require('./models/usersSchema.js')
+
+const hostelSchema = require('./models/hostelSchema.js')
+
 // all file reads 
 const users = fs.readFileSync('database/users.json','utf-8')
-const hostels = fs.readFileSync('database/hostels.json','utf-8')
 
 // all predefines 
 const chabi = "thisismychabi"
@@ -36,43 +40,67 @@ server.get('/ractoradminpage',(req,res)=>{
 server.get('/studentadminpage',(req,res)=>{
     res.render('studentadminpage.ejs')
 })
-server.get('/hosteladminpage',(req,res)=>{
+server.get('/hostel-register',(req,res)=>{
     res.render('hosteladminpage.ejs')
 })
 
 
 
+
 // all post routes 
-server.post('/admin-registration',(req,res)=>{
-    const currentadmin = JSON.parse(users).find(ad => ad.user_email = req.body.adminemail)
-    if(currentadmin != undefined){
-       res.send('you are already registerd')
-    }else{
+server.post('/admin-registration',async (req,res)=>{
+    // const currentadmin = JSON.parse(users).find(ad => ad.user_email = req.body.adminemail)
+    // if(currentadmin != undefined){
+    //    res.send('you are already registerd')
+    // }else{
      let userarr = JSON.parse(users)
         let hash = bcrypt.hashSync(req.body.adminpassword,6)
-        userarr.push({
-            user_id : userarr.length +1 , 
+
+
+
+let newuser = new userschema({
+            // user_id : userarr.length +1 , 
             user_name: req.body.adminname,
             user_email : req.body.adminemail,
             user_password : hash,
             role: 'admin'
         })
 
-        fs.writeFileSync('database/users.json',JSON.stringify(userarr),'utf-8')
+   await   newuser.save();
+
+   
+
+
+
+
+
         res.send('Congratulations! You are Registered!!! ') 
-    }
+    // }
 
 })
 
+server.post('/hostel-registration',async (req,res)=>{
+    let hash = bcrypt.hashSync(req.body.hostelpassword,6)
 
-server.post('/common-login',(req,res)=>{
+    let newhostel = new hostelSchema({
+        hostel_name: req.body.hostelname,
+        hostel_email : req.body.hostelemail,
+        hostel_password : hash
+    })
+
+    await newhostel.save();
+
+    res.send('Congratulations! You are Registered!!! ') 
+})
+
+server.post('/common-login',async (req,res)=>{
     // checking if user exists or not 
     if(req.body.loginrole == "hostel"){
-        let currhostel = JSON.parse(hostels).find(hstl => hstl.hostel_email == req.body.loginemail)
+        let currhostel = await Hostel.findOne({hostel_email: req.body.loginemail})
         if(currhostel != undefined){
             let compare = bcrypt.compareSync(req.body.loginpassword, currhostel.hostel_password)
             if(compare == true){
-                let token = jwt.sign({email: currhostel.hostel_email, role: currhostel.role},chabi,{expiresIn : '1d'})
+                let token = jwt.sign({email: currhostel.hostel_email, role: 'hostel'},chabi,{expiresIn : '1d'})
                     res.cookie('jwttoken',token,{maxAge: 50000,httpOnly: true})
                     res.redirect('/hosteladminpage')
                 }else{
@@ -116,10 +144,11 @@ server.post('/common-login',(req,res)=>{
 
 
 
-
-
-
-
+mongoose.connect('mongodb://localhost:27017/aazaad_hms_db').then((err,data)=>{
+    console.log("database is connected to your server sucessfully")
 server.listen(5000,()=>{
     console.log("server is fired up!!!")
 })
+
+});
+

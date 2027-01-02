@@ -43,7 +43,11 @@ server.get('/hostel-register',(req,res)=>{
     res.render('hosteladminpage.ejs')
 })
 
-
+server.get('/home',async (req,res)=>{
+let allusers = await userschema.findOne({user_name: 'admin01'})
+console.log(allusers)
+res.render('home.ejs',{allusers})
+});
 
 
 // all post routes 

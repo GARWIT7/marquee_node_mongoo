@@ -8,18 +8,25 @@
 <body>
     <h1>superadminpage</h1>
     <a href="/hostel-register">Register a hostel</a>
-    <input type="text" name="rectorname" placeholder="rector name">
-        <input type="email" name="rectoremail" placeholder="rector email" >
-        <input type="password" name="rectorpassword" placeholder="enter password">
-        <button type="submit">Register</button>
+    <form action="/rector-registration" method="POST">
+
+    <input type="text" name="rectorname" placeholder="Rector name">
+    <input type="email" name="rectoremail" placeholder="Rector email">
+    <input type="password" name="rectorpassword" placeholder="Password">
+
+    <button type="submit">Register Rector</button>
+
+</form>
 
     <input type="text" name="hostelname" placeholder="enter hostel name">
         <input type="email" name="hostelemail" placeholder="enter hostel email" >
         <input type="password" name="hostelpassword" placeholder="enter hostel password">
-        <select name="rector">
-            <option value="">Select rector</option>
+        <select name="rectorid" id="">
+            
             <% allrector.forEach(rector => { %>
-                <option value="<%= rector._id %>"><%= rector.name %></option>
+                <option value="<%= rector._id %>">
+    <%= rector.user_name %>
+                </option>
             <% }); %>
         </select>
         <button type="submit">Register</button>

@@ -30,10 +30,16 @@ server.get('/common-login',(req,res)=>{
     res.render('commonloginpage.ejs')
 })
 
-server.get('/superadminpage',(req,res)=>{
-    let allrector = userschema.find({role: 'ractor'})
-    res.render('superadminpage.ejs')
-})
+server.get('/superadminpage', async (req, res) => {
+
+    let allrector = await userschema.find({
+        role: 'ractor'
+    });
+
+    res.render('superadminpage.ejs', { allrector });
+
+});
+
 server.get('/ractoradminpage',(req,res)=>{
     res.render('ractoradminpage.ejs')
 })
@@ -100,6 +106,21 @@ await newhostel.save();
 
     res.send('Congratulations! You are Registered!!! ') 
 })
+
+
+
+
+
+sever.post('/superadminpage',async (req,res)=>{
+    let allrector = await userschema.find({role: 'ractor'})
+    res.render('superadminpage.ejs',{allrector})
+}   
+
+
+
+
+
+
 
 server.post('/common-login',async (req,res)=>{
     // checking if user exists or not 

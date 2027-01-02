@@ -8,5 +8,20 @@
 <body>
     <h1>superadminpage</h1>
     <a href="/hostel-register">Register a hostel</a>
+    <input type="text" name="rectorname" placeholder="rector name">
+        <input type="email" name="rectoremail" placeholder="rector email" >
+        <input type="password" name="rectorpassword" placeholder="enter password">
+        <button type="submit">Register</button>
+
+    <input type="text" name="hostelname" placeholder="enter hostel name">
+        <input type="email" name="hostelemail" placeholder="enter hostel email" >
+        <input type="password" name="hostelpassword" placeholder="enter hostel password">
+        <select name="rector">
+            <option value="">Select rector</option>
+            <% allrector.forEach(rector => { %>
+                <option value="<%= rector._id %>"><%= rector.name %></option>
+            <% }); %>
+        </select>
+        <button type="submit">Register</button>
 </body>
 </html>

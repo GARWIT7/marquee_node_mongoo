@@ -5,7 +5,7 @@ const jwt = require('jsonwebtoken')
 const cookieparser = require('cookie-parser')
 const mongoose = require('mongoose')
 const userschema = require('./models/usersSchema.js')
-const Hostel = require('./models/hostelSchema.js');
+const hostelschema = require('./models/hostelSchema.js');
 
 // all file reads 
 // const users = fs.readFileSync('database/users.json','utf-8')
@@ -31,6 +31,7 @@ server.get('/common-login',(req,res)=>{
 })
 
 server.get('/superadminpage',(req,res)=>{
+    let allrector = userschema.find({role: 'ractor'})
     res.render('superadminpage.ejs')
 })
 server.get('/ractoradminpage',(req,res)=>{
@@ -42,6 +43,10 @@ server.get('/studentadminpage',(req,res)=>{
 server.get('/hostel-register',(req,res)=>{
     res.render('hosteladminpage.ejs')
 })
+
+server.get('/hosteladminpage', (req, res) => {
+    res.render('hostelhome.ejs');
+});
 
 server.get('/home',async (req,res)=>{
 let allusers = await userschema.findOne({user_name: 'admin01'})
@@ -56,7 +61,7 @@ server.post('/admin-registration',async (req,res)=>{
     // if(currentadmin != undefined){
     //    res.send('you are already registerd')
     // }else{
-     let userarr = JSON.parse(users)
+    //  let userarr = JSON.parse(users)
         let hash = bcrypt.hashSync(req.body.adminpassword,6)
 
 
@@ -85,7 +90,7 @@ let newuser = new userschema({
 server.post('/hostel-registration',async (req,res)=>{
     let hash = bcrypt.hashSync(req.body.hostelpassword,6)
 
-  let newhostel = new Hostel({
+  let newhostel = new hostelschema({
     hostel_name: req.body.hostelname,
     hostel_email: req.body.hostelemail,
     hostel_password: hash
@@ -105,7 +110,7 @@ server.post('/common-login',async (req,res)=>{
             if(compare == true){
                 let token = jwt.sign({email: currhostel.hostel_email, role: 'hostel'},chabi,{expiresIn : '1d'})
                     res.cookie('jwttoken',token,{maxAge: 50000,httpOnly: true})
-                    res.redirect('/hosteladminpage')
+                    res.redirect('/hostelhome')
                 }else{
                 res.send('Invalid password')
             }
